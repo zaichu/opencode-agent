@@ -1140,16 +1140,29 @@ function sessionIdOf(payload: Record<string, unknown>): string | undefined {
   return typeof payload.sessionID === "string" ? payload.sessionID : undefined;
 }
 
-function parseModel(model: string): { providerID: string; id: string } {
-  const separator = model.indexOf("/");
-  if (separator <= 0 || separator === model.length - 1) {
+export function parseModel(model: string): { providerID: string; id: string; variant?: string } {
+  const hashIndex = model.indexOf("#");
+  let base = model;
+  let variant: string | undefined;
+  if (hashIndex !== -1) {
+    variant = model.slice(hashIndex + 1);
+    base = model.slice(0, hashIndex);
+    if (variant === "") variant = undefined;
+  }
+  const separator = base.indexOf("/");
+  if (separator <= 0 || separator === base.length - 1) {
     throw new OpenCodeFailure(
       "INVALID_MODEL",
       `Model must use provider/model format; received ${JSON.stringify(model)}.`,
       false,
     );
   }
-  return { providerID: model.slice(0, separator), id: model.slice(separator + 1) };
+  const result: { providerID: string; id: string; variant?: string } = {
+    providerID: base.slice(0, separator),
+    id: base.slice(separator + 1),
+  };
+  if (variant !== undefined) result.variant = variant;
+  return result;
 }
 
 function resultText(entries: MessageEntry[]): string {

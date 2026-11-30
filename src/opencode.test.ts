@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFakeOpenCode, type FakeMessage, type FakeOpenCode, type FakeSession, type PromptContext } from "../test/fake-opencode.ts";
-import { ManagedOpenCode } from "./opencode.ts";
+import { ManagedOpenCode, parseModel } from "./opencode.ts";
 
 test("permission asks are auto-approved only for an active adapter worker", async () => {
   let assistant: FakeMessage | undefined;
@@ -1207,3 +1207,22 @@ function emitStep(openCode: FakeOpenCode, session: FakeSession, step: number, to
     openCode.emit("session.tool.input.started", { sessionID: session.id, name: tool });
   }
 }
+
+
+test("parseModel splits a #variant suffix", () => {
+  expect(parseModel("opencode-go/muse-spark-1.3-contributor#xhigh")).toEqual({
+    providerID: "opencode-go",
+    id: "muse-spark-1.3-contributor",
+    variant: "xhigh",
+  });
+  expect(parseModel("opencode-go/muse-spark-1.3-contributor")).toEqual({
+    providerID: "opencode-go",
+    id: "muse-spark-1.3-contributor",
+  });
+});
+
+test("parseModel rejects malformed models", () => {
+  expect(() => parseModel("no-slash")).toThrow();
+  expect(() => parseModel("provider/")).toThrow();
+  expect(() => parseModel("/model")).toThrow();
+});

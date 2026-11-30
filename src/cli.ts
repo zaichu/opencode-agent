@@ -307,7 +307,7 @@ Spawn:
   --worktree <name>        Create an isolated Git worktree and branch
   --label <label>          Optional display label; duplicates are allowed
   --agent <agent>          OpenCode agent
-  --model <provider/model> OpenCode model
+  --model <provider/model[#variant]> OpenCode model
 
 Prompt input:
   --file <path>            Read the task or follow-up from a file

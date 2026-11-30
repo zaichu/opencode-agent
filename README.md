@@ -61,7 +61,7 @@ There is no separate `result` command. A completed turn's text is returned by `s
 --worktree <name>        Create an isolated Git worktree and branch for the worker
 --label <label>          Optional display label
 --agent <agent>          Optional OpenCode agent override
---model <provider/model> Optional OpenCode model override
+--model <provider/model[#variant]> Optional OpenCode model override
 --project <path>         Select the project where the worker operates
 --all                    List workers across every project
 --file <path>            Read the task or follow-up from a file
